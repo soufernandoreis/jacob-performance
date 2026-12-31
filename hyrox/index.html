@@ -280,6 +280,23 @@
   .chosen-k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#D6D6D6}
   .chosen-v small{font-size:18px;color:#fff;margin-left:4px}
   .chosen-v{font-family:var(--display);font-weight:900;font-size:24px;text-transform:uppercase;color:var(--neon)}
+  /* pagamento */
+  .paystep,.checking{text-align:center}
+  .ps-k{margin:0;font-family:var(--display);font-weight:900;font-size:30px;text-transform:uppercase}
+  .ps-names{margin:6px 0 0;font-family:var(--display);font-weight:900;font-size:34px;line-height:1;color:var(--neon)}
+  .ps-info{margin:6px 0 14px;color:#D6D6D6}
+  .ps-box{padding:18px 16px;border-radius:14px;background:var(--card);border:1.5px solid var(--neon)}
+  .ps-lbl{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#D6D6D6}
+  .ps-v{margin:4px 0 0;font-family:var(--display);font-weight:900;font-size:56px;line-height:1}
+  .ps-note{margin:12px 0 0;font-size:14px;line-height:1.45;color:#D6D6D6}
+  .checking{padding:40px 10px}
+  .spin{width:48px;height:48px;margin:0 auto 16px;border-radius:50%;border:4px solid rgba(239,251,30,.2);border-top-color:var(--neon);animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .ck-t{margin:0;font-family:var(--display);font-weight:900;font-size:28px;text-transform:uppercase}
+  .ck-s{margin:8px 0 0;color:#D6D6D6;line-height:1.45}
+  .done-ok{width:56px;height:56px;margin:0 auto 8px !important;border-radius:50%;background:var(--neon);color:#000;display:flex;align-items:center;justify-content:center;font-size:30px !important;font-weight:900}
+  .done-paid{display:inline-block;margin:0 0 6px !important;padding:6px 12px;border-radius:999px;background:rgba(239,251,30,.14);color:var(--neon);font-size:14px !important;font-weight:600}
+  .rcpt{display:block;margin:4px 0 0;font-size:14px;color:#D6D6D6}
 </style>
 </head>
 <body>
@@ -378,26 +395,39 @@
         <label for="z2">WhatsApp<input id="z2" name="z2" type="tel" inputmode="tel" autocomplete="off" placeholder="DDD + número" maxlength="20" required></label>
       </div>
     </div>
-    <p class="pay-hint">O valor da inscrição e o Pix aparecem depois de confirmar.</p>
-    <button class="btn" id="go" type="submit">Confirmar inscrição</button>
+    <p class="pay-hint">O valor aparece na próxima etapa. A inscrição só é confirmada depois do pagamento.</p>
+    <button class="btn" id="go" type="submit">Continuar para o pagamento</button>
     <p class="msg" id="msg" role="status"></p>
   </form>
 
+  <div class="paystep" id="paystep" hidden>
+    <p class="ps-k">Falta só o pagamento</p>
+    <p class="ps-names" id="ps-names"></p>
+    <p class="ps-info" id="ps-info"></p>
+    <div class="ps-box">
+      <p class="ps-lbl">Inscrição da dupla</p>
+      <p class="ps-v" id="ps-v">R$ 30</p>
+      <a class="btn" id="ps-go" href="#">Pagar com Pix ou cartão</a>
+      <p class="ps-note">A inscrição só é <b>confirmada depois do pagamento</b>. A vaga fica reservada por <b>30 minutos</b>.</p>
+    </div>
+    <button type="button" class="swap" id="ps-cancel">Corrigir dados</button>
+  </div>
+
+  <div class="checking" id="checking" hidden>
+    <div class="spin" aria-hidden="true"></div>
+    <p class="ck-t" id="ck-t">Confirmando pagamento…</p>
+    <p class="ck-s" id="ck-s">Só um instante, estamos conferindo com a InfinitePay.</p>
+    <button type="button" class="btn" id="ck-retry" hidden>Conferir de novo</button>
+  </div>
+
   <div class="done" id="done" hidden>
-    <h2>Dupla inscrita!</h2>
+    <p class="done-ok" aria-hidden="true">✓</p>
+    <h2>Inscrição confirmada!</h2>
     <p class="big" id="done-names"></p>
     <p id="done-info"></p>
-    <div class="pay" id="pay">
-      <p class="pay-t">Falta o pagamento</p>
-      <p class="pay-v" id="pay-v">R$ 30</p>
-      <p class="pay-k">Chave Pix (celular)</p>
-      <p class="pay-key" id="pay-key">(62) 99212-4125</p>
-      <button type="button" class="btn copy" id="copy">Copiar chave Pix</button>
-      <p class="pay-deadline">Envie o comprovante em até <b>30 minutos</b></p>
-      <p class="pay-note">Sem o comprovante nesse prazo, a vaga é liberada para outra dupla.</p>
-    </div>
+    <p class="done-paid" id="done-paid">Pagamento recebido</p>
+    <a class="rcpt" id="done-rcpt" href="#" target="_blank" rel="noopener" hidden>Ver comprovante do pagamento</a>
     <p id="done-tip">O box vai enviar o <b>horário de largada</b> da dupla no WhatsApp informado. O evento é na <b>JCB CrossFit</b>, R. Vitória, Qd. 08, Lt. 10.</p>
-    <a class="btn" id="done-wa" target="_blank" rel="noopener">Enviar comprovante</a>
     <a class="group-cta" id="group-done" href="#" target="_blank" rel="noopener"><b>Entre no grupo do Simulado</b><span>É por lá que saem os horários de largada e os avisos do evento.</span></a>
     <button type="button" class="swap back" id="back">← Voltar para a página</button>
   </div>
@@ -440,14 +470,28 @@ function dupHit(list, o){
   var seen = {}; list.forEach(function(x){ seen[x.z1] = 1; seen[x.z2] = 1; });
   return seen[o.z1] ? 1 : seen[o.z2] ? 2 : 0;
 }
-function save(o){
+var PEND_KEY = 'jp-hyrox-pend', demoLast = null, demoRet = null;
+function post(o){ return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) }).then(function(r){ return r.json(); }); }
+/* reserva a vaga e devolve o link de pagamento */
+function reservar(o){
+  o.acao = 'reservar';
   if (!API_URL) return new Promise(function(res){ setTimeout(function(){
     var l = demoList(); if (l.length >= TOTAL) return res({ ok: false, reason: 'full', total: l.length });
     var hit = dupHit(l, o); if (hit) return res({ ok: false, reason: 'dup', atleta: hit });
-    l.push(o); try { localStorage.setItem(DEMO_KEY, JSON.stringify(l)); } catch(e) {}
-    res({ ok: true, total: l.length });
+    var ped = 'DEMO' + Date.now(); o.pedido = ped; o.pago = false; l.push(o); demoLast = o;
+    try { localStorage.setItem(DEMO_KEY, JSON.stringify(l)); } catch(e) {}
+    res({ ok: true, url: '#pagar', demo: { order_nsu: ped, transaction_nsu: 'demo', slug: 'demo', capture_method: 'pix' }, pedido: ped, valor: price(o.alunos), total: l.length });
   }, 500); });
-  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) }).then(function(r){ return r.json(); });
+  return post(o);
+}
+/* confere o pagamento (a planilha pergunta direto para a InfinitePay) */
+function confirmar(q){
+  if (!API_URL) return new Promise(function(res){ setTimeout(function(){
+    var l = demoList(), x = demoLast && demoLast.pedido === q.order_nsu ? demoLast : null; l.forEach(function(i){ if (i.pedido === q.order_nsu) { i.pago = true; x = i; } });
+    try { localStorage.setItem(DEMO_KEY, JSON.stringify(l)); } catch(e) {}
+    res(x ? { ok: true, paid: true, inscricao: { n1: x.n1, n2: x.n2, modalidade: x.modalidade, categoria: x.categoria, valor: price(x.alunos) } } : { ok: false, reason: 'pedido' });
+  }, 900); });
+  return post({ acao: 'confirmar', order_nsu: q.order_nsu, transaction_nsu: q.transaction_nsu, slug: q.slug });
 }
 
 /* ---------- tela ---------- */
@@ -491,7 +535,7 @@ form.addEventListener('submit', function(e){
   if (z1 === z2) return err('Os dois atletas colocaram o mesmo WhatsApp. Cada atleta precisa usar o próprio número.', bad('z2'));
   go.disabled = true; go.textContent = 'Enviando…'; msg.textContent = '';
   var km = mod === 'Completo' ? '8 km' : '4 km';
-  save({ modalidade: mod, categoria: cat, alunos: alunos, n1: n1, z1: z1, n2: n2, z2: z2 }).then(function(r){
+  reservar({ modalidade: mod, categoria: cat, alunos: alunos, n1: n1, z1: z1, n2: n2, z2: z2 }).then(function(r){
     if (typeof r.total === 'number') used = r.total;
     if (typeof r.valor === 'number' && r.valor > 0) preco = r.valor;
     if (!r.ok && r.reason === 'full') { render(); return err('As vagas acabaram de ser preenchidas.'); }
@@ -499,28 +543,71 @@ form.addEventListener('submit', function(e){
       var w = r.atleta === 2 ? 2 : 1, nm = w === 1 ? n1 : n2;
       return err('Este atleta já está inscrito: o WhatsApp do Atleta ' + w + ' (' + nm + ') já aparece em outra inscrição. Cada atleta só pode ter uma inscrição. Se for engano, fale com o box.', bad('z' + w));
     }
-    if (!r.ok) return err('Confira os dados e tente de novo.');
-    var keep = mod; form.reset(); var rr = form.querySelector('input[name=mod][value="' + keep + '"]'); if (rr) rr.checked = true; form.hidden = true; render();
-    var d = document.getElementById('done'); d.hidden = false;
-    document.getElementById('done-names').textContent = n1 + ' e ' + n2;
-    document.getElementById('done-info').textContent = mod + ' (' + km + ') · Categoria ' + cat;
-    document.getElementById('pay-v').textContent = 'R$ ' + preco;
-    document.getElementById('done-wa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Inscrição Simulado HYROX: dupla ' + n1 + ' e ' + n2 + ', ' + mod + ' (' + km + '), categoria ' + cat + '. Segue o comprovante do Pix de R$ ' + preco + '.');
+    if (!r.ok && r.reason === 'pagamento') return err('Não foi possível gerar o pagamento agora. Tente de novo em instantes.');
+    if (!r.ok || !r.url) return err('Confira os dados e tente de novo.');
+    try { localStorage.setItem(PEND_KEY, JSON.stringify({ pedido: r.pedido, n1: n1, n2: n2, modalidade: mod, categoria: cat, valor: preco })); } catch(e) {}
+    form.hidden = true; render();
+    document.getElementById('ps-names').textContent = n1 + ' e ' + n2;
+    document.getElementById('ps-info').textContent = mod + ' (' + km + ') · Categoria ' + cat;
+    document.getElementById('ps-v').textContent = 'R$ ' + preco;
+    document.getElementById('ps-go').href = r.url; demoRet = r.demo || null;
+    document.getElementById('paystep').hidden = false;
     screen.scrollTop = 0;
   }).catch(function(){ err('Não foi possível enviar agora. Confira sua internet e tente de novo.'); })
-    .then(function(){ go.disabled = false; go.textContent = 'Confirmar inscrição'; });
+    .then(function(){ go.disabled = false; go.textContent = 'Continuar para o pagamento'; });
 });
 
-document.getElementById('copy').addEventListener('click', function(){
-  var b = this, key = '62992124125';
-  function ok(){ b.textContent = 'Chave copiada ✓'; setTimeout(function(){ b.textContent = 'Copiar chave Pix'; }, 2500); }
-  function fallback(){ var r = document.createRange(); r.selectNodeContents(document.getElementById('pay-key')); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Toque e segure para copiar'; }
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(key).then(ok, fallback); else fallback();
-});
 document.getElementById('back').addEventListener('click', function(){
   document.getElementById('done').hidden = true; form.hidden = false;
   closeReg(false);
 });
+document.getElementById('ps-go').addEventListener('click', function(e){
+  if (demoRet) { e.preventDefault(); checkReturn(demoRet); }   // prévia: simula a volta da InfinitePay
+});
+document.getElementById('ps-cancel').addEventListener('click', function(){
+  document.getElementById('paystep').hidden = true; form.hidden = false; screen.scrollTop = 0;
+});
+
+/* ---------- volta da InfinitePay: só aqui a inscrição é confirmada ---------- */
+function showOnly(id){ ['form','paystep','checking','done'].forEach(function(k){ document.getElementById(k).hidden = k !== id; }); }
+function checkReturn(q0){
+  var q = q0 || {}; if (!q0) location.search.replace(/^\?/, '').split('&').forEach(function(kv){ if (!kv) return; var p = kv.split('='); q[decodeURIComponent(p[0])] = decodeURIComponent((p[1] || '').replace(/\+/g, ' ')); });
+  if (!q.order_nsu || !q.transaction_nsu || !q.slug) return;
+  var pend = {}; try { pend = JSON.parse(localStorage.getItem(PEND_KEY) || '{}'); } catch(e) {}
+  screen.hidden = false; document.body.classList.add('lock'); showOnly('checking');
+  document.getElementById('scr-t').textContent = 'Pagamento';
+  var tries = 0, retry = document.getElementById('ck-retry');
+  function go(){
+    tries++; retry.hidden = true;
+    document.getElementById('ck-t').textContent = 'Confirmando pagamento…';
+    document.getElementById('ck-s').textContent = 'Só um instante, estamos conferindo com a InfinitePay.';
+    confirmar(q).then(function(r){
+      if (r.ok && r.paid) {
+        var i = r.inscricao || pend;
+        document.getElementById('done-names').textContent = (i.n1 || '') + (i.n2 ? ' e ' + i.n2 : '');
+        document.getElementById('done-info').textContent = (i.modalidade || '') + (i.modalidade ? (i.modalidade === 'Reduzido' ? ' (4 km)' : ' (8 km)') : '') + (i.categoria ? ' · Categoria ' + i.categoria : '');
+        var paid = 'Pagamento recebido' + (i.valor ? ': R$ ' + i.valor : '') + (q.capture_method === 'pix' ? ' via Pix' : q.capture_method === 'credit_card' ? ' no cartão' : '');
+        document.getElementById('done-paid').textContent = paid;
+        var rc = document.getElementById('done-rcpt'); if (q.receipt_url) { rc.href = q.receipt_url; rc.hidden = false; }
+        document.getElementById('scr-t').textContent = 'Inscrição da dupla';
+        showOnly('done'); refresh().catch(function(){});
+        try { localStorage.removeItem(PEND_KEY); history.replaceState(null, '', location.pathname); } catch(e) {}
+      } else if (r.ok && tries < 4) {
+        setTimeout(go, 3000);
+      } else {
+        document.getElementById('ck-t').textContent = 'Pagamento ainda não confirmado';
+        document.getElementById('ck-s').textContent = 'Se você já pagou, aguarde alguns segundos e confira de novo. Se o problema continuar, fale com o box no WhatsApp.';
+        retry.hidden = false;
+      }
+    }).catch(function(){
+      document.getElementById('ck-t').textContent = 'Não conseguimos conferir agora';
+      document.getElementById('ck-s').textContent = 'Confira sua internet e toque em "Conferir de novo".';
+      retry.hidden = false;
+    });
+  }
+  retry.addEventListener('click', function(){ tries = 0; go(); });
+  go();
+}
 
 /* ---------- tela de inscrição (segunda aba da página) ---------- */
 var screen = document.getElementById('screen');
@@ -529,7 +616,7 @@ function openReg(mod){
   var r = form.querySelector('input[name=mod][value="' + mod + '"]'); if (r) r.checked = true;
   document.getElementById('chosen-v').innerHTML = mod === 'Reduzido' ? 'Reduzido <small>4 km</small>' : 'Completo <small>8 km</small>';
   
-  document.getElementById('done').hidden = true; form.hidden = false;
+  showOnly('form');
   document.getElementById('msg').textContent = '';
   screen.hidden = false; document.body.classList.add('lock'); screen.scrollTop = 0;
   if (location.hash !== '#inscricao') { try { history.pushState({ reg: 1 }, '', '#inscricao'); } catch(e) {} }
@@ -547,6 +634,7 @@ if (location.hash === '#inscricao') { try { history.replaceState(null, '', locat
 function refresh(){ return load().then(function(n){ used = n; render(); }); }
 refresh().catch(function(){ document.getElementById('count').innerHTML = '<span>Não foi possível carregar as vagas. Atualize a página.</span>'; });
 setInterval(function(){ refresh().catch(function(){}); }, 30000);
+checkReturn();
 </script>
 </body>
 </html>
