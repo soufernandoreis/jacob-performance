@@ -322,6 +322,10 @@
   .scr-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.35) 10%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 80%,rgba(0,0,0,.7) 92%,#000 100%)}
   .screen.is-done .scr-in{padding-top:64px !important}
   .screen.is-done .scr-photo{display:none}
+  .scr-photo.p-pay{display:none;aspect-ratio:604/832;max-height:min(100vw,420px);margin-bottom:0}
+  .scr-photo.p-pay img{object-position:50% 35%}
+  .screen.is-pay .scr-photo.p-form{display:none}
+  .screen.is-pay .scr-photo.p-pay{display:block}
 </style>
 </head>
 <body>
@@ -387,7 +391,8 @@
       <button type="button" class="scr-back" id="scr-back" aria-label="Voltar">←</button>
       <div><p class="scr-k">Simulado HYROX · 31 de janeiro</p><h2 id="scr-t">Inscrição da dupla</h2></div>
     </div>
-    <div class="scr-photo" aria-hidden="true"><img src="/hyrox/inscricao.webp" alt="" width="863" height="857"></div>
+    <div class="scr-photo p-form" aria-hidden="true"><img src="/hyrox/inscricao.webp" alt="" width="863" height="857"></div>
+    <div class="scr-photo p-pay" aria-hidden="true"><img src="/hyrox/pagamento.webp" alt="" width="604" height="832" loading="lazy"></div>
 <form class="reg" id="form" novalidate>
     <div class="chosen" id="chosen"><span class="chosen-k">Percurso escolhido</span><span class="chosen-v" id="chosen-v">Completo <small>8 km</small></span></div>
     <fieldset class="modpick" hidden>
@@ -581,7 +586,7 @@ form.addEventListener('submit', function(e){
     document.getElementById('ps-info').textContent = mod + ' (' + km + ') · Categoria ' + cat;
     document.getElementById('ps-v').textContent = 'R$ ' + preco;
     document.getElementById('ps-go').href = r.url; demoRet = r.demo || null;
-    document.getElementById('paystep').hidden = false;
+    showOnly('paystep');
     screen.scrollTop = 0;
   }).catch(function(){ err('Não foi possível enviar agora. Confira sua internet e tente de novo.'); })
     .then(function(){ go.disabled = false; go.textContent = 'Continuar para o pagamento'; });
@@ -595,7 +600,7 @@ document.getElementById('ps-go').addEventListener('click', function(e){
   if (demoRet) { e.preventDefault(); checkReturn(demoRet); }   // prévia: simula a volta da InfinitePay
 });
 document.getElementById('ps-cancel').addEventListener('click', function(){
-  document.getElementById('paystep').hidden = true; form.hidden = false; screen.scrollTop = 0;
+  showOnly('form'); screen.scrollTop = 0;
   var pv = pendente();   // libera a reserva na planilha; os dados preenchidos continuam no formulário
   if (pv.pedido && API_URL) post({ acao: 'cancelar', pedido: pv.pedido }).catch(function(){});
 });
@@ -633,7 +638,7 @@ function confete(){
 }
 
 /* ---------- volta da InfinitePay: só aqui a inscrição é confirmada ---------- */
-function showOnly(id){ ['form','paystep','checking','done'].forEach(function(k){ document.getElementById(k).hidden = k !== id; }); screen.classList.toggle('is-done', id === 'done'); }
+function showOnly(id){ ['form','paystep','checking','done'].forEach(function(k){ document.getElementById(k).hidden = k !== id; }); screen.classList.toggle('is-done', id === 'done'); screen.classList.toggle('is-pay', id === 'paystep' || id === 'checking'); }
 function checkReturn(q0){
   var q = q0 || {}; if (!q0) location.search.replace(/^\?/, '').split('&').forEach(function(kv){ if (!kv) return; var p = kv.split('='); q[decodeURIComponent(p[0])] = decodeURIComponent((p[1] || '').replace(/\+/g, ' ')); });
   if (!q.order_nsu || !q.transaction_nsu || !q.slug) return;
