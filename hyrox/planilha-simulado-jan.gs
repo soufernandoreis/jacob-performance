@@ -16,13 +16,13 @@
  */
 
 // ===== CONFIGURAÇÃO =====
-var INFINITE_TAG = 'SUA_INFINITE_TAG';   // InfiniteTag da conta que recebe, sem o $
+var INFINITE_TAG = 'whistaguedes';   // InfiniteTag da conta que recebe, sem o $
 var PAGINA_URL   = 'https://jacob-performance-git-simulado-jan-fernandonandoreis-8512s-projects.vercel.app/hyrox/'; // TESTE. No oficial: https://jacob-performance.vercel.app/hyrox/ // para onde o atleta volta depois de pagar
 var ABA          = 'Simulado 31-01';
 var TOTAL_DUPLAS = 100;                  // provisório
 var PRAZO_MIN    = 30;                   // minutos para pagar antes de a vaga voltar
 var VALORES      = { dois: 3000, um: 4000, nenhum: 5000 }; // em centavos
-var TESTE_VALOR_CENTAVOS = 0;            // ex.: 100 cobra R$ 1,00 em qualquer inscrição (só para teste). 0 = valores reais.
+var TESTE_VALOR_CENTAVOS = 100;            // ex.: 100 cobra R$ 1,00 em qualquer inscrição (só para teste). 0 = valores reais.
 
 var API = 'https://api.checkout.infinitepay.io';
 var COLS = ['Data', 'Pedido', 'Status', 'Percurso', 'Categoria', 'Treinam no box', 'Atleta 1', 'WhatsApp 1',
