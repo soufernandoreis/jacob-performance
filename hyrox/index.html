@@ -210,6 +210,9 @@
   .done .pay-v{font-family:var(--display);font-weight:900;font-size:42px !important;line-height:1;margin:4px 0 8px !important}
   .count.full{border-color:rgba(255,70,60,.8)}
   .count.full .dot{background:#E52421}
+  .ath{margin:0 0 12px;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+  .ath-t{margin:0 0 8px;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--orange)}
+  input.bad{border-color:#FF6B5E !important;box-shadow:0 0 0 3px rgba(255,107,94,.2)}
   .sold-box p{margin:0;color:#D6D6D6}
   .sold-t{font-family:var(--display);font-weight:900;font-size:30px;text-transform:uppercase;color:#fff !important;margin-bottom:6px !important}
 </style>
@@ -280,14 +283,23 @@
       <label class="opt"><input type="radio" name="alunos" value="dois" checked><span>Sim · R$ 30</span></label>
       <label class="opt"><input type="radio" name="alunos" value="nenhum"><span>Não · R$ 50</span></label>
     </fieldset>
-    <p class="sub">Coloque só o primeiro nome de cada atleta.</p>
-    <div class="fields">
-      <label for="n1">Atleta 1<input id="n1" name="n1" autocomplete="given-name" maxlength="20" required></label>
-      <label for="n2">Atleta 2<input id="n2" name="n2" autocomplete="off" maxlength="20" required></label>
+    <p class="sub">Primeiro nome e WhatsApp de cada atleta. Cada número só pode ter uma inscrição.</p>
+    <div class="ath">
+      <p class="ath-t">Atleta 1</p>
+      <div class="fields">
+        <label for="n1">Nome<input id="n1" name="n1" autocomplete="given-name" maxlength="20" required></label>
+        <label for="z1">WhatsApp<input id="z1" name="z1" type="tel" inputmode="tel" autocomplete="tel" placeholder="(62) 90000-0000" maxlength="20" required></label>
+      </div>
+    </div>
+    <div class="ath">
+      <p class="ath-t">Atleta 2</p>
+      <div class="fields">
+        <label for="n2">Nome<input id="n2" name="n2" autocomplete="off" maxlength="20" required></label>
+        <label for="z2">WhatsApp<input id="z2" name="z2" type="tel" inputmode="tel" autocomplete="off" placeholder="(62) 90000-0000" maxlength="20" required></label>
+      </div>
     </div>
     <div class="pay-in" id="pay-in">
       <p class="pay-line">Inscrição da dupla: <b id="pay-line-v">R$ 30</b>, paga por Pix depois de confirmar.</p>
-      <label for="zap">WhatsApp para contato<input id="zap" name="zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(62) 90000-0000" maxlength="16"></label>
     </div>
     <button class="btn" id="go" type="submit">Confirmar inscrição</button>
     <p class="msg" id="msg" role="status"></p>
@@ -343,9 +355,16 @@ function load(){
     var n = 0, g = d.regs || {}; for (var k in g) n += typeof g[k] === 'number' ? g[k] : (g[k] || []).length; return n;
   });
 }
+/* número só com dígitos, sem o 55 do Brasil */
+function tel(v){ var d = (v || '').replace(/\D/g, ''); if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2); return d; }
+function dupHit(list, o){
+  var seen = {}; list.forEach(function(x){ seen[x.z1] = 1; seen[x.z2] = 1; });
+  return seen[o.z1] ? 1 : seen[o.z2] ? 2 : 0;
+}
 function save(o){
   if (!API_URL) return new Promise(function(res){ setTimeout(function(){
     var l = demoList(); if (l.length >= TOTAL) return res({ ok: false, reason: 'full', total: l.length });
+    var hit = dupHit(l, o); if (hit) return res({ ok: false, reason: 'dup', atleta: hit });
     l.push(o); try { localStorage.setItem(DEMO_KEY, JSON.stringify(l)); } catch(e) {}
     res({ ok: true, total: l.length });
   }, 500); });
@@ -379,20 +398,29 @@ form.querySelectorAll('input[name=alunos]').forEach(function(r){ r.addEventListe
 form.addEventListener('submit', function(e){
   e.preventDefault();
   var msg = document.getElementById('msg'), go = document.getElementById('go');
-  function err(t, el){ msg.className = 'msg err'; msg.textContent = t; if (el) el.focus(); }
+  function err(t, el){ msg.className = 'msg err'; msg.textContent = t; if (el) el.focus({ preventScroll: true }); msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   var mod = val('mod'), cat = val('cat'), alunos = val('alunos') || 'dois';
   var n1 = firstName(document.getElementById('n1').value), n2 = firstName(document.getElementById('n2').value);
-  var zap = (document.getElementById('zap').value || '').replace(/\D/g, ''), preco = price(alunos);
+  var z1 = tel(document.getElementById('z1').value), z2 = tel(document.getElementById('z2').value), preco = price(alunos);
+  ['z1','z2','n1','n2'].forEach(function(id){ document.getElementById(id).classList.remove('bad'); });
+  function bad(id){ document.getElementById(id).classList.add('bad'); return document.getElementById(id); }
   if (!cat) return err('Escolha a categoria da dupla: masculina, feminina ou mista.');
-  if (!n1 || !n2) return err('Preencha o primeiro nome dos dois atletas.', document.getElementById(n1 ? 'n2' : 'n1'));
-  if (zap.length < 10) return err('Coloque um WhatsApp com DDD para combinarmos o pagamento.', document.getElementById('zap'));
+  if (!n1) return err('Preencha o nome do Atleta 1.', bad('n1'));
+  if (z1.length < 10 || z1.length > 11) return err('Coloque o WhatsApp do Atleta 1 com DDD.', bad('z1'));
+  if (!n2) return err('Preencha o nome do Atleta 2.', bad('n2'));
+  if (z2.length < 10 || z2.length > 11) return err('Coloque o WhatsApp do Atleta 2 com DDD.', bad('z2'));
+  if (z1 === z2) return err('Os dois atletas colocaram o mesmo WhatsApp. Cada atleta precisa usar o próprio número.', bad('z2'));
   go.disabled = true; go.textContent = 'Enviando…'; msg.textContent = '';
   var km = mod === 'Completo' ? '8 km' : '4 km';
-  save({ modalidade: mod, categoria: cat, alunos: alunos, n1: n1, n2: n2, whatsapp: zap }).then(function(r){
+  save({ modalidade: mod, categoria: cat, alunos: alunos, n1: n1, z1: z1, n2: n2, z2: z2 }).then(function(r){
     if (typeof r.total === 'number') used = r.total;
     if (typeof r.valor === 'number' && r.valor > 0) preco = r.valor;
     if (!r.ok && r.reason === 'full') { render(); return err('As vagas acabaram de ser preenchidas.'); }
-    if (!r.ok) return err(r.reason === 'whatsapp' ? 'Coloque um WhatsApp com DDD para combinarmos o pagamento.' : 'Confira os dados e tente de novo.');
+    if (!r.ok && r.reason === 'dup') {
+      var w = r.atleta === 2 ? 2 : 1, nm = w === 1 ? n1 : n2;
+      return err('Este atleta já está inscrito: o WhatsApp do Atleta ' + w + ' (' + nm + ') já aparece em outra inscrição. Cada atleta só pode ter uma inscrição. Se for engano, fale com o box.', bad('z' + w));
+    }
+    if (!r.ok) return err('Confira os dados e tente de novo.');
     form.reset(); syncPay(); form.hidden = true; render();
     var d = document.getElementById('done'); d.hidden = false;
     document.getElementById('done-names').textContent = n1 + ' e ' + n2;
