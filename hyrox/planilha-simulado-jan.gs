@@ -41,6 +41,7 @@ function doPost(e) {
   if (d.invoice_slug || d.transaction_nsu && !d.acao) return webhook_(d);   // aviso da InfinitePay
   if (d.acao === 'reservar')  return reservar_(d);
   if (d.acao === 'confirmar') return confirmar_(d.order_nsu, d.transaction_nsu, d.slug);
+  if (d.acao === 'cancelar')  return cancelar_(d.pedido);
   return json_({ ok: false, reason: 'acao' });
 }
 
@@ -57,6 +58,14 @@ function reservar_(d) {
     if (z1 === z2) return json_({ ok: false, reason: 'mesmo' });
 
     var rows = linhas_();
+    // "Corrigir dados": a reserva anterior da mesma dupla (ainda sem pagamento) é cancelada antes de conferir os números
+    if (d.substituir) rows.forEach(function(r, i){
+      if (String(r[C['Pedido']]) === String(d.substituir) && r[C['Status']] === 'Aguardando pagamento' &&
+          [String(r[C['WhatsApp 1']]), String(r[C['WhatsApp 2']])].some(function(z){ return z === z1 || z === z2; })) {
+        aba_().getRange(i + 2, C['Status'] + 1).setValue('Cancelado (dados corrigidos)');
+        r[C['Status']] = 'Cancelado (dados corrigidos)';
+      }
+    });
     var ativos = rows.filter(ativa_);
     if (ativos.length >= TOTAL_DUPLAS) return json_({ ok: false, reason: 'full', total: ativos.length });
     var usados = {};
@@ -89,6 +98,18 @@ function reservar_(d) {
     linha[C['Valor']] = valor / 100; linha[C['Link de pagamento']] = link; linha[C['Fatura']] = slug;
     aba_().appendRow(linha.map(function(v){ return v === undefined ? '' : v; }));
     return json_({ ok: true, url: link, pedido: pedido, valor: valor / 100, total: ativos.length + 1 });
+  } finally { lock.releaseLock(); }
+}
+
+/* "Corrigir dados" na página: libera a reserva que ainda não foi paga */
+function cancelar_(pedido) {
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var rows = linhas_();
+    for (var i = 0; i < rows.length; i++) if (String(rows[i][C['Pedido']]) === String(pedido) && rows[i][C['Status']] === 'Aguardando pagamento') {
+      aba_().getRange(i + 2, C['Status'] + 1).setValue('Cancelado (dados corrigidos)'); return json_({ ok: true });
+    }
+    return json_({ ok: false });
   } finally { lock.releaseLock(); }
 }
 

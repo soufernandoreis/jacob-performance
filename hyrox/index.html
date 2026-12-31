@@ -473,8 +473,11 @@ function dupHit(list, o){
 var PEND_KEY = 'jp-hyrox-pend', demoLast = null, demoRet = null;
 function post(o){ return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) }).then(function(r){ return r.json(); }); }
 /* reserva a vaga e devolve o link de pagamento */
+function pendente(){ try { return JSON.parse(localStorage.getItem(PEND_KEY) || '{}'); } catch(e) { return {}; } }
 function reservar(o){
   o.acao = 'reservar';
+  var pv = pendente(); if (pv.pedido) o.substituir = pv.pedido;   // corrigir dados: a reserva anterior é trocada pela nova
+  if (!API_URL && o.substituir) { var l0 = demoList().filter(function(i){ return i.pedido !== o.substituir || i.pago; }); try { localStorage.setItem(DEMO_KEY, JSON.stringify(l0)); } catch(e) {} }
   if (!API_URL) return new Promise(function(res){ setTimeout(function(){
     var l = demoList(); if (l.length >= TOTAL) return res({ ok: false, reason: 'full', total: l.length });
     var hit = dupHit(l, o); if (hit) return res({ ok: false, reason: 'dup', atleta: hit });
@@ -566,6 +569,8 @@ document.getElementById('ps-go').addEventListener('click', function(e){
 });
 document.getElementById('ps-cancel').addEventListener('click', function(){
   document.getElementById('paystep').hidden = true; form.hidden = false; screen.scrollTop = 0;
+  var pv = pendente();   // libera a reserva na planilha; os dados preenchidos continuam no formulário
+  if (pv.pedido && API_URL) post({ acao: 'cancelar', pedido: pv.pedido }).catch(function(){});
 });
 
 /* ---------- volta da InfinitePay: só aqui a inscrição é confirmada ---------- */
