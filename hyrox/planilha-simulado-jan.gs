@@ -19,7 +19,7 @@
 var INFINITE_TAG = 'whistaguedes';   // InfiniteTag da conta que recebe, sem o $
 var PAGINA_URL   = 'https://jacob-performance-git-simulado-jan-fernandonandoreis-8512s-projects.vercel.app/hyrox/'; // TESTE. No oficial: https://jacob-performance.vercel.app/hyrox/ // para onde o atleta volta depois de pagar
 var ABA          = 'Simulado 31-01';
-var TOTAL_DUPLAS = 100;                  // provisório
+var TOTAL_DUPLAS = 0;                    // 0 = sem limite de duplas
 var PRAZO_MIN    = 30;                   // minutos para pagar antes de a vaga voltar
 var VALORES      = { dois: 3000, um: 4000, nenhum: 5000 }; // em centavos
 var TESTE_VALOR_CENTAVOS = 100;            // ex.: 100 cobra R$ 1,00 em qualquer inscrição (só para teste). 0 = valores reais.
@@ -67,7 +67,7 @@ function reservar_(d) {
       }
     });
     var ativos = rows.filter(ativa_);
-    if (ativos.length >= TOTAL_DUPLAS) return json_({ ok: false, reason: 'full', total: ativos.length });
+    if (TOTAL_DUPLAS && ativos.length >= TOTAL_DUPLAS) return json_({ ok: false, reason: 'full', total: ativos.length });
     var usados = {};
     ativos.forEach(function(r){ usados[String(r[C['WhatsApp 1']])] = 1; usados[String(r[C['WhatsApp 2']])] = 1; });
     if (usados[z1]) return json_({ ok: false, reason: 'dup', atleta: 1 });
@@ -140,7 +140,7 @@ function confirmarCore_(pedido, tnsu, slug) {
     var linha = i + 2;
     var expirou = (new Date() - new Date(row[C['Data']])) / 60000 > PRAZO_MIN;
     var status = 'Pago';
-    if (expirou && ocupadas_(rows) >= TOTAL_DUPLAS) status = 'Pago após expirar (verificar)';
+    if (TOTAL_DUPLAS && expirou && ocupadas_(rows) >= TOTAL_DUPLAS) status = 'Pago após expirar (verificar)';
     sh.getRange(linha, C['Status'] + 1).setValue(status);
     sh.getRange(linha, C['Pago em'] + 1).setValue(new Date());
     sh.getRange(linha, C['Transação'] + 1).setValue(tnsu);
