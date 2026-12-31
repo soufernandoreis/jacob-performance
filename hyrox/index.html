@@ -249,6 +249,9 @@
   .pay{border-color:rgba(239,251,30,.55)}
   .done{background:linear-gradient(160deg,rgba(239,251,30,.14),rgba(17,17,17,1) 60%);border-color:var(--neon)}
   .done .big{color:var(--neon) !important}
+  .sold-wrap{position:relative;z-index:1;max-width:420px;margin:14px auto 0}
+  .alunos .opt{padding:12px 16px !important}
+  .pay-hint{margin:2px 0 0;font-size:14px;color:var(--muted);text-align:center}
   .group-cta{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding:14px;border-radius:12px;border:2px solid var(--neon);color:#fff;text-decoration:none;text-align:center}
   .group-cta b{font-family:var(--display);font-weight:800;font-size:20px;text-transform:uppercase;color:var(--neon)}
   .group-cta span{font-size:14px;color:#D6D6D6}
@@ -274,14 +277,7 @@
       <span class="pill">31 de janeiro</span>
       <span class="pill">Duplas</span>
       </div>
-    <div class="price" aria-label="Valor da inscrição">
-      <p class="price-lbl price-head">Inscrição por dupla</p>
-      <div class="price-tiles">
-        <p class="price-tile"><span class="price-who">Treinam no box</span><span class="price-v">R$ 30</span></p>
-        <p class="price-tile"><span class="price-who">De fora do box</span><span class="price-v">R$ 50</span></p>
-      </div>
-      <p class="price-note" id="price-note" hidden></p>
-    </div>
+    <div class="sold-wrap"><p class="price-note" id="price-note" hidden></p></div>
   </header>
 
   <section class="info" aria-labelledby="como">
@@ -322,8 +318,9 @@
     </fieldset>
     <fieldset class="modpick alunos">
       <legend>Vocês treinam na Jacob/JCB?</legend>
-      <label class="opt"><input type="radio" name="alunos" value="dois" checked><span>Sim · R$ 30</span></label>
-      <label class="opt"><input type="radio" name="alunos" value="nenhum"><span>Não · R$ 50</span></label>
+      <label class="opt"><input type="radio" name="alunos" value="dois"><span>Sim, os dois</span></label>
+      <label class="opt"><input type="radio" name="alunos" value="um"><span>Só um de nós</span></label>
+      <label class="opt"><input type="radio" name="alunos" value="nenhum"><span>Não</span></label>
     </fieldset>
     <p class="sub">Primeiro nome e WhatsApp de cada atleta. Cada número só pode ter uma inscrição.</p>
     <div class="ath">
@@ -340,9 +337,7 @@
         <label for="z2">WhatsApp<input id="z2" name="z2" type="tel" inputmode="tel" autocomplete="off" placeholder="(62) 90000-0000" maxlength="20" required></label>
       </div>
     </div>
-    <div class="pay-in" id="pay-in">
-      <p class="pay-line">Inscrição da dupla: <b id="pay-line-v">R$ 30</b>, paga por Pix depois de confirmar.</p>
-    </div>
+    <p class="pay-hint">O valor da inscrição e o Pix aparecem depois de confirmar.</p>
     <button class="btn" id="go" type="submit">Confirmar inscrição</button>
     <p class="msg" id="msg" role="status"></p>
   </form>
@@ -435,21 +430,20 @@ function soldNote(on){
 
 function firstName(v){ return (v || '').trim().split(/\s+/)[0].replace(/[<>]/g, '').slice(0, 20); }
 function val(n){ return (form.querySelector('input[name=' + n + ']:checked') || {}).value || ''; }
-// Dupla que treina no box: R$ 30 · dupla de fora do box: R$ 50 (todas pagam)
-function price(a){ return a === 'nenhum' ? 50 : 30; }
-function syncPay(){ document.getElementById('pay-line-v').textContent = 'R$ ' + price(val('alunos')); }
-form.querySelectorAll('input[name=alunos]').forEach(function(r){ r.addEventListener('change', syncPay); });
+// Valor só aparece no fim: os dois do box R$ 30 · um do box e um de fora R$ 40 · nenhum do box R$ 50
+function price(a){ return a === 'nenhum' ? 50 : a === 'um' ? 40 : 30; }
 
 form.addEventListener('submit', function(e){
   e.preventDefault();
   var msg = document.getElementById('msg'), go = document.getElementById('go');
   function err(t, el){ msg.className = 'msg err'; msg.textContent = t; if (el) el.focus({ preventScroll: true }); msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-  var mod = val('mod'), cat = val('cat'), alunos = val('alunos') || 'dois';
+  var mod = val('mod'), cat = val('cat'), alunos = val('alunos');
   var n1 = firstName(document.getElementById('n1').value), n2 = firstName(document.getElementById('n2').value);
   var z1 = tel(document.getElementById('z1').value), z2 = tel(document.getElementById('z2').value), preco = price(alunos);
   ['z1','z2','n1','n2'].forEach(function(id){ document.getElementById(id).classList.remove('bad'); });
   function bad(id){ document.getElementById(id).classList.add('bad'); return document.getElementById(id); }
   if (!cat) return err('Escolha a categoria da dupla: masculina, feminina ou mista.');
+  if (!alunos) return err('Responda se vocês treinam na Jacob/JCB.');
   if (!n1) return err('Preencha o nome do Atleta 1.', bad('n1'));
   if (z1.length < 10 || z1.length > 11) return err('Coloque o WhatsApp do Atleta 1 com DDD.', bad('z1'));
   if (!n2) return err('Preencha o nome do Atleta 2.', bad('n2'));
@@ -466,7 +460,7 @@ form.addEventListener('submit', function(e){
       return err('Este atleta já está inscrito: o WhatsApp do Atleta ' + w + ' (' + nm + ') já aparece em outra inscrição. Cada atleta só pode ter uma inscrição. Se for engano, fale com o box.', bad('z' + w));
     }
     if (!r.ok) return err('Confira os dados e tente de novo.');
-    form.reset(); syncPay(); form.hidden = true; render();
+    form.reset(); form.hidden = true; render();
     var d = document.getElementById('done'); d.hidden = false;
     document.getElementById('done-names').textContent = n1 + ' e ' + n2;
     document.getElementById('done-info').textContent = mod + ' (' + km + ') · Categoria ' + cat;
