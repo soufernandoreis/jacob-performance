@@ -275,6 +275,11 @@
   .scr-head h2{margin:2px 0 0;font-family:var(--display);font-weight:900;font-size:26px;line-height:1;text-transform:uppercase}
   .screen .reg,.screen .done{margin-top:0}
   @media (prefers-reduced-motion: reduce){.screen{animation:none}}
+  .modpick[hidden]{display:none !important}
+  .chosen{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;margin:0 0 16px;padding:14px;border-radius:12px;background:rgba(239,251,30,.1);border:1.5px solid var(--neon)}
+  .chosen-k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#D6D6D6}
+  .chosen-v small{font-size:18px;color:#fff;margin-left:4px}
+  .chosen-v{font-family:var(--display);font-weight:900;font-size:24px;text-transform:uppercase;color:var(--neon)}
 </style>
 </head>
 <body>
@@ -341,7 +346,8 @@
       <div><p class="scr-k">Simulado HYROX · 31 de janeiro</p><h2 id="scr-t">Inscrição da dupla</h2></div>
     </div>
 <form class="reg" id="form" novalidate>
-    <fieldset class="modpick">
+    <div class="chosen" id="chosen"><span class="chosen-k">Percurso escolhido</span><span class="chosen-v" id="chosen-v">Completo <small>8 km</small></span></div>
+    <fieldset class="modpick" hidden>
       <legend>Percurso</legend>
       <label class="opt opt2"><input type="radio" name="mod" value="Completo" checked><span><b>Completo</b><small>8 km</small></span></label>
       <label class="opt opt2"><input type="radio" name="mod" value="Reduzido"><span><b>Reduzido</b><small>4 km</small></span></label>
@@ -362,14 +368,14 @@
       <p class="ath-t">Atleta 1</p>
       <div class="fields">
         <label for="n1">Nome<input id="n1" name="n1" autocomplete="given-name" maxlength="20" required></label>
-        <label for="z1">WhatsApp<input id="z1" name="z1" type="tel" inputmode="tel" autocomplete="tel" placeholder="62 99999-9999" maxlength="20" required></label>
+        <label for="z1">WhatsApp<input id="z1" name="z1" type="tel" inputmode="tel" autocomplete="tel" placeholder="DDD + número" maxlength="20" required></label>
       </div>
     </div>
     <div class="ath">
       <p class="ath-t">Atleta 2</p>
       <div class="fields">
         <label for="n2">Nome<input id="n2" name="n2" autocomplete="off" maxlength="20" required></label>
-        <label for="z2">WhatsApp<input id="z2" name="z2" type="tel" inputmode="tel" autocomplete="off" placeholder="62 99999-9999" maxlength="20" required></label>
+        <label for="z2">WhatsApp<input id="z2" name="z2" type="tel" inputmode="tel" autocomplete="off" placeholder="DDD + número" maxlength="20" required></label>
       </div>
     </div>
     <p class="pay-hint">O valor da inscrição e o Pix aparecem depois de confirmar.</p>
@@ -494,7 +500,7 @@ form.addEventListener('submit', function(e){
       return err('Este atleta já está inscrito: o WhatsApp do Atleta ' + w + ' (' + nm + ') já aparece em outra inscrição. Cada atleta só pode ter uma inscrição. Se for engano, fale com o box.', bad('z' + w));
     }
     if (!r.ok) return err('Confira os dados e tente de novo.');
-    form.reset(); form.hidden = true; render();
+    var keep = mod; form.reset(); var rr = form.querySelector('input[name=mod][value="' + keep + '"]'); if (rr) rr.checked = true; form.hidden = true; render();
     var d = document.getElementById('done'); d.hidden = false;
     document.getElementById('done-names').textContent = n1 + ' e ' + n2;
     document.getElementById('done-info').textContent = mod + ' (' + km + ') · Categoria ' + cat;
@@ -521,6 +527,8 @@ var screen = document.getElementById('screen');
 function openReg(mod){
   if (TOTAL - used <= 0 || !OPEN) return;
   var r = form.querySelector('input[name=mod][value="' + mod + '"]'); if (r) r.checked = true;
+  document.getElementById('chosen-v').innerHTML = mod === 'Reduzido' ? 'Reduzido <small>4 km</small>' : 'Completo <small>8 km</small>';
+  
   document.getElementById('done').hidden = true; form.hidden = false;
   document.getElementById('msg').textContent = '';
   screen.hidden = false; document.body.classList.add('lock'); screen.scrollTop = 0;
