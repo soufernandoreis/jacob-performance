@@ -306,9 +306,9 @@
   .done-paid{background:rgba(255,255,255,.08) !important;color:#fff !important}
   .done .group-cta{border:1.5px solid rgba(255,255,255,.5)}
   .done .group-cta b{color:#fff}
-  .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
-  .done-fx{width:150px;margin:0 auto 8px}
-  #done-fenix{display:block;width:100%;height:auto;opacity:0;transform:scale(.96);transition:opacity .6s ease,transform .6s ease}
+  .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:31}
+  .done-fx{width:200px;height:160px;margin:18px auto 10px}
+  #done-fenix{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(.96);transition:opacity .6s ease,transform .6s ease}
   #done-fenix.on{opacity:1;transform:none}
 </style>
 </head>
@@ -587,56 +587,65 @@ document.getElementById('ps-cancel').addEventListener('click', function(){
   if (pv.pedido && API_URL) post({ acao: 'cancelar', pedido: pv.pedido }).catch(function(){});
 });
 
-/* ---------- confete que vira a fênix ao confirmar ---------- */
-function pontosFenix(img, n){
-  var w = 160, h = Math.round(w * img.naturalHeight / img.naturalWidth) || 124;
-  var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  var g = cv.getContext('2d'); g.drawImage(img, 0, 0, w, h);
-  var d = g.getImageData(0, 0, w, h).data, pts = [];
-  for (var y = 0; y < h; y += 2) for (var x = 0; x < w; x += 2) {
-    var i = (y * w + x) * 4; if (d[i + 3] > 140) pts.push({ x: x / w, y: y / h, c: 'rgb(' + d[i] + ',' + d[i + 1] + ',' + d[i + 2] + ')' });
-  }
-  for (var k = pts.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), t = pts[k]; pts[k] = pts[j]; pts[j] = t; }
-  return pts.slice(0, n);
-}
+/* ---------- confete que vira a fênix (a mesma do site do box) e fica batendo asas ---------- */
+var fxStop = null;
 function confete(){
-  var logo = document.getElementById('done-fenix');
+  var logo = document.getElementById('done-fenix'), box = logo.parentNode, done = document.getElementById('done');
+  if (fxStop) fxStop();
   var calmo = false; try { calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e) {}
+  function fallback(){ logo.classList.add('on'); }
   logo.classList.remove('on');
-  if (calmo || !logo.complete || !logo.naturalWidth) { logo.classList.add('on'); return; }
-  var alvo; try { alvo = pontosFenix(logo, 520); } catch(e) { alvo = []; }
-  if (!alvo.length) { logo.classList.add('on'); return; }
-  var c = document.createElement('canvas'), x = c.getContext('2d'); if (!x) { logo.classList.add('on'); return; }
-  c.className = 'confetti'; document.body.appendChild(c);
+  if (calmo || !logo.complete || !logo.naturalWidth) return fallback();
+  var c = document.createElement('canvas'), x = c.getContext('2d'); if (!x) return fallback();
+  // pontos da fênix com a cor de cada pixel
+  var iw = logo.naturalWidth, ih = logo.naturalHeight, pc = document.createElement('canvas'); pc.width = iw; pc.height = ih;
+  var g = pc.getContext('2d'); g.drawImage(logo, 0, 0); var d;
+  try { d = g.getImageData(0, 0, iw, ih).data; } catch(e) { return fallback(); }
+  var pix = []; for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 128) pix.push(i);
+  var N = Math.min(pix.length, innerWidth < 700 ? 2600 : 3800), hw = iw / 2, hh = ih / 2, P = [];
   var W, H, dpr = Math.min(window.devicePixelRatio || 1, 2);
   function size(){ W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
-  size(); addEventListener('resize', size);
-  var cores = ['#EFFB1E', '#FFFFFF', '#F36A1F', '#E52421', '#9AA0A6'], P = [];
-  alvo.forEach(function(t, i){
-    var lado = i % 3, ox = lado === 0 ? 0 : lado === 1 ? W : W / 2, oy = lado === 2 ? H * .4 : H * .78;
-    var ang = (lado === 0 ? -Math.PI / 3 : lado === 1 ? -Math.PI * 2 / 3 : -Math.PI / 2) + (Math.random() - .5) * 1.1, v = 9 + Math.random() * 9;
-    P.push({ x: ox, y: oy, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, s: 4 + Math.random() * 5, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4,
-             c: cores[i % cores.length], t: t, d: Math.random() * 260 });
-  });
-  var t0 = performance.now(), JUNTA = 1000, FORMA = 1900, SOME = 2700, FIM = 3300;
-  function ease(k){ return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+  c.className = 'confetti'; document.body.appendChild(c); size(); addEventListener('resize', size);
+  for (var n = 0; n < N; n++) {
+    var k = pix[(Math.random() * pix.length) | 0], q = k / 4, qx = q % iw, qy = (q / iw) | 0;
+    var lado = n % 3, ox = lado === 0 ? -10 : lado === 1 ? W + 10 : W / 2, oy = lado === 2 ? H * .45 : H * .8;
+    var ang = (lado === 0 ? -Math.PI / 3 : lado === 1 ? -Math.PI * 2 / 3 : -Math.PI / 2) + (Math.random() - .5) * 1.2, v = 8 + Math.random() * 11;
+    P.push({ nx: (qx + Math.random() - .5 - hw) / hw, ny: (qy + Math.random() - .5 - hh) / hw,
+             c: 'rgb(' + d[k] + ',' + d[k + 1] + ',' + d[k + 2] + ')', x: ox, y: oy, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v,
+             r: Math.random() * 6.28, vr: (Math.random() - .5) * .5, s: 3 + Math.random() * 4, dl: Math.random() * 350, ph: Math.random() * 6.28 });
+  }
+  var t0 = performance.now(), JUNTA = 900, FORMA = 1000, vivo = true, ph = 0, lt = t0;
+  function ease(k){ k = Math.max(0, Math.min(1, k)); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+  function sstep(a, b, v){ var t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); }
+  fxStop = function(){ vivo = false; c.remove(); removeEventListener('resize', size); fxStop = null; };
   (function frame(now){
-    var t = now - t0, rc = logo.getBoundingClientRect();
-    x.clearRect(0, 0, W, H);
-    if (t > SOME && !logo.classList.contains('on')) logo.classList.add('on');
-    P.forEach(function(p){
-      var tx = rc.left + p.t.x * rc.width, ty = rc.top + p.t.y * rc.height, a = 1;
-      if (t < JUNTA + p.d) { p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.sx = p.x; p.sy = p.y; p.sr = p.r; }
-      else {
-        var k = Math.min(1, (t - JUNTA - p.d) / (FORMA - JUNTA)), e = ease(k);
-        p.x = p.sx + (tx - p.sx) * e; p.y = p.sy + (ty - p.sy) * e; p.r = p.sr * (1 - e);
-        if (k > .55) p.c = p.t.c;
+    if (!vivo) return;
+    if (done.hidden || document.getElementById('screen').hidden) return fxStop();
+    var t = now - t0, dt = Math.min(.05, (now - lt) / 1000); lt = now; ph += dt * 2.6;
+    var rc = box.getBoundingClientRect(), cx = rc.left + rc.width / 2, cy = rc.top + rc.height / 2, sc = rc.width / 2;
+    var flap = Math.sin(ph), amp = .42, hc = .02;
+    x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i];
+      // posição na fênix com a asa batendo (mesma conta do site do box)
+      var lx = p.nx, ly = p.ny, side = lx > hc ? 1 : -1, hinge = hc + side * .24, dw = lx - hinge;
+      if (dw * side > 0) { var ad = Math.abs(dw), th = flap * amp * sstep(0, .25, ad); lx = hinge + dw * Math.cos(th); ly -= ad * Math.sin(th) * .8; }
+      lx += Math.sin(now * .0011 + p.ph) * .006; ly += Math.cos(now * .0009 + p.ph) * .006;
+      var tx = cx + lx * sc, ty = cy + ly * sc, sz;
+      if (t < JUNTA + p.dl) {
+        p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.sx = p.x; p.sy = p.y; p.sr = p.r;
+        sz = p.s; x.globalAlpha = .95;
+        x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-sz / 2, -sz * .7, sz, sz * 1.4); x.restore();
+        continue;
       }
-      if (t > SOME) a = Math.max(0, 1 - (t - SOME) / (FIM - SOME));
-      var sz = t > JUNTA ? p.s * (1 - .45 * Math.min(1, (t - JUNTA) / (FORMA - JUNTA))) : p.s;
-      x.save(); x.globalAlpha = a; x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-sz / 2, -sz / 2, sz, sz * 1.3); x.restore();
-    });
-    if (t < FIM) requestAnimationFrame(frame); else { c.remove(); removeEventListener('resize', size); logo.classList.add('on'); }
+      var e = ease((t - JUNTA - p.dl) / FORMA), px = p.sx + (tx - p.sx) * e, py = p.sy + (ty - p.sy) * e;
+      sz = p.s * (1 - e) + 2.2 * e; x.globalAlpha = .8 + .15 * (1 - e);
+      x.fillStyle = p.c;
+      if (e < 1) { x.save(); x.translate(px, py); x.rotate(p.sr * (1 - e)); x.fillRect(-sz / 2, -sz / 2, sz, sz); x.restore(); }
+      else { x.fillRect(px - 1.1, py - 1.1, 2.2, 2.2); if ((i & 7) === 0) { x.globalAlpha = .07; x.beginPath(); x.arc(px, py, 7, 0, 6.283); x.fill(); x.globalAlpha = .8; } }
+    }
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    requestAnimationFrame(frame);
   })(t0);
 }
 
