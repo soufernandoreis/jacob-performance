@@ -165,3 +165,11 @@ function marcarExpirados() {
       sh.getRange(i + 2, C['Status'] + 1).setValue('Expirado');
   });
 }
+
+/** Teste: cria um link de R$ 1,00 na InfinitePay e mostra a resposta no registro de execução. */
+function testarLink() {
+  var res = UrlFetchApp.fetch(API + '/links', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ handle: INFINITE_TAG, order_nsu: 'TESTE' + Date.now(), redirect_url: PAGINA_URL,
+      items: [{ description: 'Teste Simulado', price: 100, quantity: 1 }] }) });
+  console.log(res.getResponseCode() + ' ' + res.getContentText());
+}
