@@ -312,10 +312,15 @@
   #done-fenix.on{opacity:1;transform:none}
   .screen.is-done .scr-head{border-bottom:0;background:transparent}
   .screen.is-done .scr-head > div{display:none}
-  .scr-photo{position:relative;margin:-14px -16px 14px;height:min(62vw,300px);overflow:hidden}
-  .scr-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 28%;display:block}
-  .scr-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,.6) 78%,#000 100%)}
-  .screen .reg{position:relative;margin-top:-56px !important}
+  /* tela de inscrição: sem título, só a seta de voltar por cima da foto */
+  .screen .scr-head{position:fixed;top:max(12px,env(safe-area-inset-top,0px));left:max(12px,calc(50% - 268px));z-index:5;margin:0;padding:0;border:0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .screen .scr-head > div{display:none}
+  .screen .scr-back{background:rgba(0,0,0,.55);border-color:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .scr-in{padding-top:0 !important}
+  .scr-photo{position:relative;margin:0 -16px 6px;aspect-ratio:863/857;max-height:560px;overflow:hidden}
+  .scr-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;filter:contrast(1.08)}
+  .scr-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.35) 10%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 80%,rgba(0,0,0,.7) 92%,#000 100%)}
+  .screen.is-done .scr-in{padding-top:64px !important}
   .screen.is-done .scr-photo{display:none}
 </style>
 </head>
