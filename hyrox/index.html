@@ -255,6 +255,26 @@
   .group-cta{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding:14px;border-radius:12px;border:2px solid var(--neon);color:#fff;text-decoration:none;text-align:center}
   .group-cta b{font-family:var(--display);font-weight:800;font-size:20px;text-transform:uppercase;color:var(--neon)}
   .group-cta span{font-size:14px;color:#D6D6D6}
+  /* segunda aba: tela de inscrição */
+  button.mod{appearance:none;font:inherit;color:inherit;cursor:pointer;width:100%}
+  button.mod:active{transform:scale(.98)}
+  .mod-go{margin-top:8px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--neon)}
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pick-b{appearance:none;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 8px;border-radius:12px;border:0;background:var(--neon);color:var(--neon-ink)}
+  .pick-b b{font-family:var(--display);font-weight:900;font-size:24px;text-transform:uppercase;letter-spacing:.03em}
+  .pick-b span{font-size:14px;font-weight:600}
+  .pick-b:active{transform:scale(.97)}
+  .screen{position:fixed;inset:0;z-index:30;background:#000;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:scrIn .22s ease-out}
+  .screen[hidden]{display:none}
+  @keyframes scrIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+  .scr-in{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top,0px)) 16px 40px}
+  .scr-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;margin:0 -16px 14px;padding:10px 16px;background:rgba(0,0,0,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .scr-back{appearance:none;flex:0 0 42px;height:42px;border-radius:50%;border:1px solid var(--line);background:transparent;color:#fff;font-size:22px;cursor:pointer}
+  .scr-k{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--neon)}
+  .ath input[type=tel]{font-size:16px}
+  .scr-head h2{margin:2px 0 0;font-family:var(--display);font-weight:900;font-size:26px;line-height:1;text-transform:uppercase}
+  .screen .reg,.screen .done{margin-top:0}
+  @media (prefers-reduced-motion: reduce){.screen{animation:none}}
 </style>
 </head>
 <body>
@@ -284,8 +304,8 @@
   <h2 id="como" class="sec">Como funciona</h2>
   <p class="lead">Corrida intercalada com 8 estações. A dupla corre junta e divide o trabalho de cada estação.</p>
   <div class="mods">
-    <div class="mod"><span class="mod-tag">Completo</span><span class="mod-km">8 km</span><span class="mod-txt">1 km de corrida antes de cada estação</span><span class="mod-when">Masculina · Feminina<br>e Mista</span></div>
-    <div class="mod"><span class="mod-tag alt">Reduzido</span><span class="mod-km">4 km</span><span class="mod-txt">500 m de corrida antes de cada estação</span><span class="mod-when">Masculina · Feminina<br>e Mista</span></div>
+    <button type="button" class="mod go-reg" data-mod="Completo"><span class="mod-tag">Completo</span><span class="mod-km">8 km</span><span class="mod-txt">1 km de corrida antes de cada estação</span><span class="mod-when">Masculina · Feminina<br>e Mista</span><span class="mod-go">Inscrever dupla →</span></button>
+    <button type="button" class="mod go-reg" data-mod="Reduzido"><span class="mod-tag alt">Reduzido</span><span class="mod-km">4 km</span><span class="mod-txt">500 m de corrida antes de cada estação</span><span class="mod-when">Masculina · Feminina<br>e Mista</span><span class="mod-go">Inscrever dupla →</span></button>
   </div>
   <ol class="stations">
     <li><b>SkiErg</b><span>1.000 m</span></li>
@@ -300,11 +320,27 @@
 </section>
 
 <h2 class="sec" id="inscricao">Inscrição</h2>
-  <p class="lead">Escolha o percurso e a categoria da dupla. O horário de largada é definido pelo box e enviado no seu WhatsApp.</p>
+  <p class="lead">Escolha o percurso da dupla para fazer a inscrição. O horário de largada é definido pelo box e enviado no seu WhatsApp.</p>
 
   <div class="count" id="count"><span class="dot" aria-hidden="true"></span><span>Carregando vagas…</span></div>
 
-  <form class="reg" id="form" novalidate>
+  <div class="pick" id="pick">
+    <button type="button" class="pick-b go-reg" data-mod="Completo"><b>Completo</b><span>8 km</span></button>
+    <button type="button" class="pick-b go-reg" data-mod="Reduzido"><b>Reduzido</b><span>4 km</span></button>
+  </div>
+
+  <div class="sold-box" id="sold" hidden>
+    <p class="sold-t">Vagas esgotadas</p>
+    <p>Todas as vagas do Simulado foram preenchidas.</p>
+  </div>
+
+  <section class="screen" id="screen" hidden aria-labelledby="scr-t">
+   <div class="scr-in">
+    <div class="scr-head">
+      <button type="button" class="scr-back" id="scr-back" aria-label="Voltar">←</button>
+      <div><p class="scr-k">Simulado HYROX · 31 de janeiro</p><h2 id="scr-t">Inscrição da dupla</h2></div>
+    </div>
+<form class="reg" id="form" novalidate>
     <fieldset class="modpick">
       <legend>Percurso</legend>
       <label class="opt opt2"><input type="radio" name="mod" value="Completo" checked><span><b>Completo</b><small>8 km</small></span></label>
@@ -326,14 +362,14 @@
       <p class="ath-t">Atleta 1</p>
       <div class="fields">
         <label for="n1">Nome<input id="n1" name="n1" autocomplete="given-name" maxlength="20" required></label>
-        <label for="z1">WhatsApp<input id="z1" name="z1" type="tel" inputmode="tel" autocomplete="tel" placeholder="(62) 90000-0000" maxlength="20" required></label>
+        <label for="z1">WhatsApp<input id="z1" name="z1" type="tel" inputmode="tel" autocomplete="tel" placeholder="62 99999-9999" maxlength="20" required></label>
       </div>
     </div>
     <div class="ath">
       <p class="ath-t">Atleta 2</p>
       <div class="fields">
         <label for="n2">Nome<input id="n2" name="n2" autocomplete="off" maxlength="20" required></label>
-        <label for="z2">WhatsApp<input id="z2" name="z2" type="tel" inputmode="tel" autocomplete="off" placeholder="(62) 90000-0000" maxlength="20" required></label>
+        <label for="z2">WhatsApp<input id="z2" name="z2" type="tel" inputmode="tel" autocomplete="off" placeholder="62 99999-9999" maxlength="20" required></label>
       </div>
     </div>
     <p class="pay-hint">O valor da inscrição e o Pix aparecem depois de confirmar.</p>
@@ -357,13 +393,11 @@
     <p id="done-tip">O box vai enviar o <b>horário de largada</b> da dupla no WhatsApp informado. O evento é na <b>JCB CrossFit</b>, R. Vitória, Qd. 08, Lt. 10.</p>
     <a class="btn" id="done-wa" target="_blank" rel="noopener">Enviar comprovante</a>
     <a class="group-cta" id="group-done" href="#" target="_blank" rel="noopener"><b>Entre no grupo do Simulado</b><span>É por lá que saem os horários de largada e os avisos do evento.</span></a>
-    <button type="button" class="swap back" id="back">Fazer outra inscrição</button>
+    <button type="button" class="swap back" id="back">← Voltar para a página</button>
   </div>
 
-  <div class="sold-box" id="sold" hidden>
-    <p class="sold-t">Vagas esgotadas</p>
-    <p>Todas as vagas do Simulado foram preenchidas.</p>
-  </div>
+   </div>
+  </section>
 
   <section class="loc" aria-labelledby="loc-t">
     <p class="loc-k" id="loc-t">Local do evento</p>
@@ -419,7 +453,8 @@ function render(){
   c.classList.toggle('full', !free);
   soldNote(free === 0);
   document.getElementById('sold').hidden = free > 0;
-  if (!free) form.hidden = true;
+  document.getElementById('pick').hidden = !free;
+  document.querySelectorAll('.mod-go').forEach(function(x){ x.hidden = !free; });
 }
 var noteEl = document.getElementById('price-note');
 function soldNote(on){
@@ -435,7 +470,7 @@ function price(a){ return a === 'nenhum' ? 50 : a === 'um' ? 40 : 30; }
 form.addEventListener('submit', function(e){
   e.preventDefault();
   var msg = document.getElementById('msg'), go = document.getElementById('go');
-  function err(t, el){ msg.className = 'msg err'; msg.textContent = t; if (el) el.focus({ preventScroll: true }); msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  function err(t, el){ msg.className = 'msg err'; msg.textContent = t; if (el) el.focus({ preventScroll: true }); msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
   var mod = val('mod'), cat = val('cat'), alunos = val('alunos');
   var n1 = firstName(document.getElementById('n1').value), n2 = firstName(document.getElementById('n2').value);
   var z1 = tel(document.getElementById('z1').value), z2 = tel(document.getElementById('z2').value), preco = price(alunos);
@@ -465,7 +500,7 @@ form.addEventListener('submit', function(e){
     document.getElementById('done-info').textContent = mod + ' (' + km + ') · Categoria ' + cat;
     document.getElementById('pay-v').textContent = 'R$ ' + preco;
     document.getElementById('done-wa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Inscrição Simulado HYROX: dupla ' + n1 + ' e ' + n2 + ', ' + mod + ' (' + km + '), categoria ' + cat + '. Segue o comprovante do Pix de R$ ' + preco + '.');
-    d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    screen.scrollTop = 0;
   }).catch(function(){ err('Não foi possível enviar agora. Confira sua internet e tente de novo.'); })
     .then(function(){ go.disabled = false; go.textContent = 'Confirmar inscrição'; });
 });
@@ -477,10 +512,29 @@ document.getElementById('copy').addEventListener('click', function(){
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(key).then(ok, fallback); else fallback();
 });
 document.getElementById('back').addEventListener('click', function(){
-  document.getElementById('done').hidden = true;
-  if (TOTAL - used > 0) form.hidden = false;
-  document.getElementById('inscricao').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById('done').hidden = true; form.hidden = false;
+  closeReg(false);
 });
+
+/* ---------- tela de inscrição (segunda aba da página) ---------- */
+var screen = document.getElementById('screen');
+function openReg(mod){
+  if (TOTAL - used <= 0 || !OPEN) return;
+  var r = form.querySelector('input[name=mod][value="' + mod + '"]'); if (r) r.checked = true;
+  document.getElementById('done').hidden = true; form.hidden = false;
+  document.getElementById('msg').textContent = '';
+  screen.hidden = false; document.body.classList.add('lock'); screen.scrollTop = 0;
+  if (location.hash !== '#inscricao') { try { history.pushState({ reg: 1 }, '', '#inscricao'); } catch(e) {} }
+}
+function closeReg(fromPop){
+  if (screen.hidden) return;
+  screen.hidden = true; document.body.classList.remove('lock');
+  if (!fromPop && location.hash === '#inscricao') { try { history.back(); } catch(e) {} }
+}
+document.querySelectorAll('.go-reg').forEach(function(b){ b.addEventListener('click', function(){ openReg(b.getAttribute('data-mod')); }); });
+document.getElementById('scr-back').addEventListener('click', function(){ closeReg(false); });
+window.addEventListener('popstate', function(){ if (location.hash !== '#inscricao') closeReg(true); });
+if (location.hash === '#inscricao') { try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {} }
 
 function refresh(){ return load().then(function(n){ used = n; render(); }); }
 refresh().catch(function(){ document.getElementById('count').innerHTML = '<span>Não foi possível carregar as vagas. Atualize a página.</span>'; });
