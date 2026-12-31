@@ -312,6 +312,11 @@
   #done-fenix.on{opacity:1;transform:none}
   .screen.is-done .scr-head{border-bottom:0;background:transparent}
   .screen.is-done .scr-head > div{display:none}
+  .scr-photo{position:relative;margin:-14px -16px 14px;height:min(62vw,300px);overflow:hidden}
+  .scr-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 28%;display:block}
+  .scr-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,.6) 78%,#000 100%)}
+  .screen .reg{position:relative;margin-top:-56px !important}
+  .screen.is-done .scr-photo{display:none}
 </style>
 </head>
 <body>
@@ -377,6 +382,7 @@
       <button type="button" class="scr-back" id="scr-back" aria-label="Voltar">←</button>
       <div><p class="scr-k">Simulado HYROX · 31 de janeiro</p><h2 id="scr-t">Inscrição da dupla</h2></div>
     </div>
+    <div class="scr-photo" aria-hidden="true"><img src="/hyrox/inscricao.webp" alt="" width="863" height="857"></div>
 <form class="reg" id="form" novalidate>
     <div class="chosen" id="chosen"><span class="chosen-k">Percurso escolhido</span><span class="chosen-v" id="chosen-v">Completo <small>8 km</small></span></div>
     <fieldset class="modpick" hidden>
