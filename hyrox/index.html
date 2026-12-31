@@ -225,9 +225,9 @@
   .gb-go{flex:0 0 auto;padding:7px 12px;border-radius:999px;background:var(--neon-ink);color:var(--neon);font-family:var(--display);font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.06em}
   .hero{padding:0 0 26px;min-height:0}
   .hero::before{display:none}
-  .hero-photo{position:relative;margin:0 calc(50% - 50vw) -120px;height:min(116vw,600px);overflow:hidden}
+  .hero-photo{position:relative;margin:0 calc(50% - 50vw) -120px;height:min(118vw,560px);overflow:hidden}
   @media (min-width:600px){.hero-photo{margin:0 0 -120px;border-radius:18px}}
-  .hero-photo img,.hero-photo video{width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block;filter:grayscale(.85) contrast(1.08)}
+  .hero-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;filter:contrast(1.08)}
   .hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.35) 10%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 48%,rgba(0,0,0,.85) 78%,#000 100%)}
   .hero .eyebrow{position:relative;z-index:1;color:#fff;letter-spacing:.42em;font-size:16px;margin-bottom:2px}
   .hero h1{position:relative;z-index:1;color:var(--neon);font-size:clamp(80px,24vw,132px);line-height:.82;letter-spacing:-.01em}
@@ -327,7 +327,7 @@
   </div>
 
   <header class="hero">
-    <div class="hero-photo" aria-hidden="true"><video class="hero-bg" src="/hyrox/capa.mp4" poster="/hyrox/capa-video.webp" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video></div>
+    <div class="hero-photo" aria-hidden="true"><img class="hero-bg" src="/hyrox/capa.webp" alt="" width="856" height="714"></div>
     <p class="eyebrow">Simulado</p>
     <h1>HYROX</h1>
     <div class="meta">
@@ -688,7 +688,6 @@ function refresh(){ return load().then(function(n){ used = n; render(); }); }
 refresh().catch(function(){ document.getElementById('count').innerHTML = '<span>Não foi possível carregar as vagas. Atualize a página.</span>'; });
 setInterval(function(){ refresh().catch(function(){}); }, 30000);
 checkReturn();
-(function(){ var v = document.querySelector('.hero-bg'); if (v && v.play) { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function(){}); } })();
 </script>
 </body>
 </html>
